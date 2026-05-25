@@ -112,6 +112,8 @@ const QUICK_MENU_BLUR_CLOSE_KEY = "codex-status-float-menu-blur-close-at";
 const QUICK_MENU_BLUR_SUPPRESS_MS = 500;
 const WATCH_PROJECT_VISIBLE_LIMIT = 5;
 const TRANSIENT_COMPLETED_VISUAL_MS = 1200;
+const FLOAT_CURSOR_HIT_PADDING = 4;
+const FLOAT_CURSOR_WATCH_INTERVAL = 45;
 const FLOAT_POSITION_CHECK_INTERVAL = 5000;
 const FLOAT_POSITION_CORRECTION_DELAY = 260;
 const QUICK_MENU_SIZE = {
@@ -446,7 +448,10 @@ let suppressNextFloatMoveSave = false;
 let floatMoveSaveTimer: number | undefined;
 let floatPositionCorrectionTimer: number | undefined;
 let floatPositionCheckInterval: number | undefined;
+let floatCursorWatchInterval: number | undefined;
 let floatClickTimer: number | undefined;
+let floatCursorHitTestBusy = false;
+let floatIgnoresCursorEvents = false;
 let watchListBlurClosedAt = 0;
 let quickMenuBlurClosedAt = 0;
 let watchListDragActive = false;
@@ -817,6 +822,7 @@ function renderFloat(): void {
       return;
     }
 
+    void setFloatCursorPassthrough(false);
     event.preventDefault();
     const startX = event.clientX;
     const startY = event.clientY;
@@ -868,6 +874,7 @@ function renderFloat(): void {
   });
   ball?.addEventListener("contextmenu", (event) => {
     event.preventDefault();
+    void setFloatCursorPassthrough(false);
     void toggleQuickMenu("float");
   });
   ball?.addEventListener("keydown", (event) => {
@@ -2382,12 +2389,73 @@ function startFloatPositionWatchdog(): void {
   }, FLOAT_POSITION_CHECK_INTERVAL);
 }
 
+function startFloatCursorPassthroughWatchdog(): void {
+  if (appWindow.label !== "float" || floatCursorWatchInterval) {
+    return;
+  }
+
+  void updateFloatCursorPassthrough();
+  floatCursorWatchInterval = window.setInterval(() => {
+    void updateFloatCursorPassthrough();
+  }, FLOAT_CURSOR_WATCH_INTERVAL);
+}
+
+async function updateFloatCursorPassthrough(): Promise<void> {
+  if (floatCursorHitTestBusy) {
+    return;
+  }
+
+  floatCursorHitTestBusy = true;
+
+  try {
+    if (!(await appWindow.isVisible())) {
+      await setFloatCursorPassthrough(false);
+      return;
+    }
+
+    const cursor = await cursorPosition();
+    const windowPosition = await appWindow.outerPosition();
+    const windowSize = await appWindow.outerSize();
+    const geometry = getFloatVisibleGeometry(windowSize);
+    const centerX = windowPosition.x + geometry.offsetX + geometry.size / 2;
+    const centerY = windowPosition.y + geometry.offsetY + geometry.size / 2;
+    const radius = geometry.size / 2 + FLOAT_CURSOR_HIT_PADDING;
+    const dx = cursor.x - centerX;
+    const dy = cursor.y - centerY;
+    const isInsideBall = dx * dx + dy * dy <= radius * radius;
+
+    await setFloatCursorPassthrough(!isInsideBall);
+  } catch (error) {
+    console.error("Failed to update floating window hit test", error);
+  } finally {
+    floatCursorHitTestBusy = false;
+  }
+}
+
+async function setFloatCursorPassthrough(shouldIgnore: boolean): Promise<void> {
+  if (floatIgnoresCursorEvents === shouldIgnore) {
+    return;
+  }
+
+  try {
+    if (shouldIgnore) {
+      hideTooltip();
+    }
+
+    await appWindow.setIgnoreCursorEvents(shouldIgnore);
+    floatIgnoresCursorEvents = shouldIgnore;
+  } catch (error) {
+    console.error("Failed to update floating window cursor passthrough", error);
+  }
+}
+
 async function restoreFloatPosition(): Promise<void> {
   if (appWindow.label !== "float") {
     return;
   }
 
   try {
+    await setFloatCursorPassthrough(false);
     const storedPosition = loadStoredFloatPosition();
     const currentPosition = await appWindow.outerPosition();
     const currentSize = await appWindow.outerSize();
@@ -2887,4 +2955,5 @@ if (appWindow.label === "settings") {
   renderFloat();
   void restoreFloatPosition();
   startFloatPositionWatchdog();
+  startFloatCursorPassthroughWatchdog();
 }
