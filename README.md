@@ -2,7 +2,7 @@
 
 Codex Status Float 是一个轻量的桌面悬浮状态提示工具，用于监听本机 Codex 对话日志，并用悬浮球、屏幕边缘光和提示音提醒当前对话状态。
 
-当前发布：`v0.1.0-beta.1`
+当前发布：`v0.1.1-beta.1`
 
 > 测试版说明：目前只在 Windows 环境验证可用。macOS 和 Linux 尚未完成验证，Codex 本地日志格式变化也可能影响状态识别。
 
@@ -51,7 +51,7 @@ Codex Status Float 是一个轻量的桌面悬浮状态提示工具，用于监�
 
 从 GitHub Release 下载 Windows 安装包：
 
-- `codex-status-float_0.1.0_x64-setup.exe`
+- `codex-status-float_0.1.1_x64-setup.exe`
 
 也可以直接运行 release 里的便携版可执行文件：
 
