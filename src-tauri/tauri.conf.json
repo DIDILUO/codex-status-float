@@ -1,0 +1,109 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "codex-status-float",
+  "version": "0.1.0",
+  "identifier": "app.codex-status-float.dev",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "label": "float",
+        "title": "Codex Status Float",
+        "width": 216,
+        "height": 216,
+        "minWidth": 216,
+        "minHeight": 216,
+        "maxWidth": 216,
+        "maxHeight": 216,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false
+      },
+      {
+        "label": "settings",
+        "title": "悬浮球设置",
+        "width": 568,
+        "height": 720,
+        "minWidth": 568,
+        "minHeight": 720,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": false,
+        "shadow": true,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "watch-list",
+        "title": "监听对话",
+        "width": 480,
+        "height": 640,
+        "minWidth": 480,
+        "minHeight": 640,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "visible": false,
+        "center": true
+      },
+      {
+        "label": "quick-menu",
+        "title": "快速菜单",
+        "width": 252,
+        "height": 340,
+        "minWidth": 252,
+        "minHeight": 340,
+        "maxWidth": 252,
+        "maxHeight": 340,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": true,
+        "visible": false
+      },
+      {
+        "label": "edge-glow",
+        "title": "屏幕边缘光",
+        "width": 100,
+        "height": 100,
+        "resizable": false,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "shadow": false,
+        "visible": false
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ]
+  }
+}
